@@ -1,4 +1,4 @@
-# Thanks a ton for visiting the `hq` wiki!
+*Thanks a ton for visiting the `hq` wiki!*
 
 The project README describes what `hq` is for and provides "quick start" documentation such as installation and basic execution, as well as advice for contributors. Here in the wiki, you'll find the following:
 
