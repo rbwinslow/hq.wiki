@@ -22,7 +22,7 @@ HQuery borrows basic automation constructs from XQuery like iteration and branch
 
 HQuery also borrows the notion of sequences from XQuery, including ranges and the use of commas to construct a sequence explicitly.
 
-## FLWOR
+## Iteration (FLWOR)
 
 `hq` implements just the `for`, `let` and `return` clauses of the standard XQuery [FLWOR](https://www.w3.org/TR/xquery/#id-flwor-expressions) expression. All FLWOR expressions have to conclude with a `return` expression, and `let` clauses can appear before the `for` clause (where variables will apply globally across all iterations) or after the `for` clause (where they will be local to a given iteration):
 
@@ -42,3 +42,24 @@ HQuery offers a shorthand for all of this semi-wordy `for` and `return` business
     //circle -> `Circle at (${$_/@cx}, ${$_/@cy}) circumference is ${$_/@r * 6.2832}`
 
 The expression to the left of the arrow plays the same role as the expression that follows the keyword `in` in a regular FLWOR `for` clause, and the expression to the right is the `return` expression. In that expression, the variable `$_` is implicitly defined to contain the sequence item at the current step in the iteration.
+
+## Conditional branching (`if`/`then`/`else`)
+
+You can use XQuery's conditional expression syntax directly:
+
+    if (//input[@type="number"]) then "Has number fields" else "No number fields"
+
+## Ranges and Sequences
+
+You can use the `to` keyword to produce a range of numbers, and the comma (",") operator to assemble sequences:
+
+    ~$ echo '<html/>' | hq '(1 to 3) -> `And-a-$_!`'
+    And-a-1!
+    And-a-2!
+    And-a-3!
+
+    ~$ echo '<html/>' | hq '1, "two", 3.3, true()'
+    1
+    two
+    3.3
+    true
