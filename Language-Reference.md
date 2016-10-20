@@ -26,19 +26,19 @@ HQuery also borrows the notion of sequences from XQuery, including ranges and th
 
 `hq` implements just the `for`, `let` and `return` clauses of the standard XQuery [FLWOR](https://www.w3.org/TR/xquery/#id-flwor-expressions) expression. All FLWOR expressions have to conclude with a `return` expression, and `let` clauses can appear before the `for` clause (where variables will apply globally across all iterations) or after the `for` clause (where they will be local to a given iteration):
 
-   let $pi := 3.14159
-   for $el in //circle
-   let $C := 2 * $pi * number($el/@r)
-   return `Circle at (${$el/@cx}, ${$el/@cy}) circumference is $C`
+    let $pi := 3.14159
+    for $el in //circle
+    let $C := 2 * $pi * number($el/@r)
+    return `Circle at (${$el/@cx}, ${$el/@cy}) circumference is $C`
 
 The `for` clause is optional; you might use a FLWOR just because you want to declare a variable:
 
-   let $r := //rect[@id="foo"] return $r/@width * $r/@height
+    let $r := //rect[@id="foo"] return $r/@width * $r/@height
 
 ### Quick Iteration, a.k.a., Abbreviated FLWOR
 
 HQuery offers a shorthand for all of this semi-wordy `for` and `return` business, when you just need to iterate and don't need to declare any variables. It's called an abbreviated FLWOR:
 
-   //circle -> `Circle at (${$_/@cx}, ${$_/@cy}) circumference is ${$_/@r * 6.2832}`
+    //circle -> `Circle at (${$_/@cx}, ${$_/@cy}) circumference is ${$_/@r * 6.2832}`
 
 The expression to the left of the arrow plays the same role as the expression that follows the keyword `in` in a regular FLWOR `for` clause, and the expression to the right is the `return` expression. In that expression, the variable `$_` is implicitly defined to contain the sequence item at the current step in the iteration.
