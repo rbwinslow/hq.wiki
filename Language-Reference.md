@@ -78,11 +78,14 @@ If you need to evaluate a more complicated expression, put it inside curly brace
 
 ## Filters
 
-Complex embedded expressions in HQuery interpolated strings (the ones with curly braces, like `${2 * $pi}`), can apply one or more transformations to the evaluated value of the expression. These "filters" appear immediately after the open curly brace character, and take the form of a one- to three-character long abbreviation followed by a sequence of filter arguments delimited by colons.
+Complex embedded expressions in HQuery interpolated strings (the ones with curly braces, like `${2 * $pi}`), can include one or more "filters" to transform the evaluated value of the expression before injecting it into the string. These filters appear immediately after the open curly brace character, and take the form of a very short abbreviation followed by a sequence of filter arguments delimited by colons.
 
 This first example illustrates the "join" filter, which concatenates the string values of all of the items in a sequence with an optional delimiter in between items. The "join" filter's abbreviation is `j`, and it accepts the delimiter as its single, optional argument:
 
     `${j:, ://ul[@id="edit-menu"]/li}`
+       -----
+         |
+      Here's the filter part, in case you missed it.
 
 Given the following HTML:
 
