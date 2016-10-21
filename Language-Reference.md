@@ -63,3 +63,44 @@ You can use the `to` keyword to produce a range of numbers, and the comma (",") 
     two
     3.3
     true
+
+# Interpolated Strings
+
+`hq` supports interpolated or "template" string literals, just like [JavaScript 6](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals), [Ruby](https://en.wikibooks.org/wiki/Ruby_Programming/Syntax/Literals#Interpolation) and [other](http://perl101.org/strings.html) [languages](http://docs.groovy-lang.org/latest/html/documentation/index.html#_string_interpolation). Interpolated strings are surrounded by back-ticks, unlike regular string literals (which are surrounded by either single or double quotation marks).
+
+Inside an interpolated string, a bare variable reference (a dollar sign followed by a name) will be replaced with the [string value](https://www.w3.org/TR/xpath/#dt-string-value) of the variable:
+
+    let $foo := "world" return `Hello, $foo!`
+
+If you need to evaluate a more complicated expression, put it inside curly braces following a dollar sign:
+
+    let $pi := 3.14159 return `The unit circle's circumference is ${2 * $pi}`
+
+## Filters
+
+Complex embedded expressions in HQuery interpolated strings (the ones with curly braces, like `${2 * $pi}`), can apply one or more transformations to the evaluated value of the expression. These "filters" appear immediately after the open curly brace character, and take the form of a one- to three-character long abbreviation followed by a sequence of filter arguments delimited by colons.
+
+This first example illustrates the "join" filter, which concatenates the string values of all of the items in a sequence with an optional delimiter in between items. The "join" filter's abbreviation is `j`, and it accepts the delimiter as its single, optional argument:
+
+    `${j:, ://ul[@id="edit-menu"]/li}`
+
+Given the following HTML:
+
+    <html>
+    <body>
+      <ul id="edit-menu">
+         <li>Add</li>
+         <li>Edit</li>
+         <li>Delete</li>
+      </ul>
+    </body>
+    </html>
+
+The HQuery expression would produce:
+
+    Add, Edit, Delete
+
+If we decide not to provide any delimiter value, we still have to put the same number of colons:
+
+    ~$ cat document.html | hq '`${j:://ul[@id="edit-menu"]/li}`'
+    AddEditDelete
