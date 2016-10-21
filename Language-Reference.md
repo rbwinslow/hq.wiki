@@ -82,7 +82,7 @@ Complex embedded expressions in HQuery interpolated strings (the ones with curly
 
 This first example illustrates the "join" filter, which concatenates the string values of all of the items in a sequence with an optional delimiter in between items. The "join" filter's abbreviation is `j`, and it accepts the delimiter as its single, optional argument:
 
-    `${j:, ://ul[@id="edit-menu"]/li}`
+    `${j:, : //ul[@id="edit-menu"]/li }`
        -----
          |
       Here's the filter part, in case you missed it.
@@ -91,19 +91,42 @@ Given the following HTML:
 
     <html>
     <body>
-      <ul id="edit-menu">
-         <li>Add</li>
-         <li>Edit</li>
-         <li>Delete</li>
+      <ul id="widget-menu">
+         <li>Add a widget</li>
+         <li>Search for a widget</li>
+         <li>Delete some widgets</li>
       </ul>
     </body>
     </html>
 
 The HQuery expression would produce:
 
-    Add, Edit, Delete
+    Adda a widget, Search for a widget, Delete some widgets
 
-If we decide not to provide any delimiter value, we still have to put the same number of colons:
+If we decide not to provide any delimiter value, we still have to put the same number of colons ("optional" just means that you can leave the space between the colons empty):
 
-    ~$ cat document.html | hq '`${j:://ul[@id="edit-menu"]/li}`'
-    AddEditDelete
+    ~$ cat document.html | hq '`${j:: //ul[@id="widget-menu"]/li }`'
+    Adda a widgetSearch for a widgetDelete some widgets
+
+The spaces around the embedded expression, by the way, are just there to improve clarity, not because the parser needs them.
+
+The `tru` for "truncate" filter slices strings that are longer than a given maximum length at a graceful word boundary and appends an optional suffix:
+
+    ~$ cat document.html | hq '`${tru:10:...://li[2]}`'
+    Search for...
+
+Filters can be chained left-to-right, so the result of the first transform becomes the input for the next transform. Here's an example using the `tru` and `j` filters:
+
+    `$ cat document.html | hq `${tru:12:...:j:, : //ul[@id="widget-menu"]/li}`
+    Add a widget, Search for..., Delete some...
+
+### `j` for Join Filter
+
+The `j` filter concatenates the string values of all of the items in a sequence with an optional delimiter in between items. It accepts a single, optional parameter whose contents will be inserted between items as they are concatenated together.
+
+    ${j: and :1 to 3}  -->  1 and 2 and 3
+    ${j::1 to 3}       -->  123
+
+### `rr` for Regex Replace Filter
+
+The `rr` filter searches for substrings matching a given regular expression pattern and replaces them with a replacement pattern. If the input is atomic, then the transform will be applied only to the string value derived from that atomic value, but if the input is a sequence, then the transform will be applied to each item in a sequence of string values derived from the input sequence, resulting in a new sequence of strings.
