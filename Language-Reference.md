@@ -76,6 +76,10 @@ If you need to evaluate a more complicated expression, put it inside curly brace
 
     let $pi := 3.14159 return `The unit circle's circumference is ${2 * $pi}`
 
+If you need to use a dollar sign in your string without HQuery interpreting it as the beginning of an embedded expression, you can use an HTML entity:
+
+    `Price: &#36;${//td[id="price"]}`
+
 ## Filters
 
 Complex embedded expressions in HQuery interpolated strings (the ones with curly braces, like `${2 * $pi}`), can include one or more "filters" to transform the evaluated value of the expression before injecting it into the string. These filters appear immediately after the open curly brace character, and take the form of a very short abbreviation followed by a sequence of filter arguments delimited by colons.
@@ -120,6 +124,10 @@ Filters can be chained left-to-right, so the result of the first transform becom
     `$ cat document.html | hq `${tru:12:...:j:, : //ul[@id="widget-menu"]/li}`
     Add a widget, Search for..., Delete some...
 
+If you need to include a colon as part of an argument value, you can use an HTML entity:
+
+    ${j: &#58; :/some/elements}
+
 ### `j` for Join Filter
 
 The `j` filter concatenates the string values of all of the items in a sequence with an optional delimiter in between items. It accepts a single, optional parameter whose contents will be inserted between items as they are concatenated together.
@@ -130,3 +138,14 @@ The `j` filter concatenates the string values of all of the items in a sequence 
 ### `rr` for Regex Replace Filter
 
 The `rr` filter searches for substrings matching a given regular expression pattern and replaces them with a replacement pattern. If the input is atomic, then the transform will be applied only to the string value derived from that atomic value, but if the input is a sequence, then the transform will be applied to each item in a sequence of string values derived from the input sequence, resulting in a new sequence of strings.
+
+`rr` takes three arguments: a search pattern, a replacement pattern, and flags. Only the first argument, the search pattern, is required; the other two can be empty. See [Regular Expression Support](https://github.com/rbwinslow/hq/wiki/Language-Reference#regular-expression-support), below, for details about supported regular expression syntax and flags.
+
+    ${rr:(\w+)ain:\1ood:i:"The rain in SPAIN..."}  -->  The rood in SPood...
+    ${rr: :::"The rain in SPAIN..."}               -->  TheraininSPAIN...
+
+# Regular Expression Support
+
+Where functions and filters in HQuery accept regular expression patterns, these patterns must be based on [Python's regular expression language](https://docs.python.org/2/library/re.html#regular-expression-syntax). There are obvious similarities between this syntax and [the one specified](https://www.w3.org/TR/xpath-functions-30/#regex-syntax) for XPath 3.0, but `hq` isn't designed as an execution target for existing XPath or XQuery code; it borrows only what makes sense from those languages for its Web-scraping-utility use cases. Python regular expressions were the most direct path to powerful regex support.
+
+`hq` *does* take the trouble to translate the subset of standard regular expression [flags](https://www.w3.org/TR/xpath-functions-30/#flags) that it supports, as this was easy enough to do. Specifically, HQuery supports the "i" (ignore case), "m" (multi-line mode), "s" ("dot-all" mode) and "x" (no whitespace) flags.
