@@ -299,7 +299,7 @@ Even with XQuery, which is a powerful language specifically designed to query an
 
 .. code-block:: xquery
 
-    let $heads := (for $h in //tr[1]/th return concat('"', normalize-space($h), '",'), '"Plot Tease"')
+    let $heads := (for $h in //tr[1]/th return concat('"', normalize-space($h), '",'), '"Plot"')
     let $recs :=
         for $ep in //tr[position() mod 2 = 0]
         let $cols := for $col in $ep/* return concat('"', normalize-space($col), '",')

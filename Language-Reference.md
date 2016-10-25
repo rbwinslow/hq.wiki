@@ -12,6 +12,16 @@ HQuery introduces some deviations from standard XPath behavior in the interest o
 
 When 'hq' derives a string-value from HTML element or attribute content, it automatically normalizes space in the string (by running the text through the `normalize-space()` function) and it converts non-breaking space characters to regular spaces. This is all done so that you don't have to pack your expressions with wordy `normalize-space()` and `translate()` calls.
 
+### 1.0 Core Function Differences
+
+HQuery supports all of the [core node set functions](https://www.w3.org/TR/xpath/#section-Node-Set-Functions) except `local-name()` and `namespace-uri()`, which are useful only for namespace-bound XML content.
+
+HQuery mostly supports all of the [core string functions](https://www.w3.org/TR/xpath/#section-String-Functions) except `translate()`, which seemed like a tiresome and inferior substitute for regular expression substitution. I say "mostly" because HQuery's underlying numeric support is all based on Python, so the language doesn't support positive or negative infinity or negative zero values (yes, I know that a Python `float` can be negative zero; support might sneak in by accident, but I haven't done anything to cover it). The NaN-related edge cases discussed for the `substring()` function are also mostly unsupported.
+
+All of the [core Boolean functions](https://www.w3.org/TR/xpath/#section-Boolean-Functions) are supported except the `lang()` function, which is tied to the standard `xml:lang` attribute.
+
+Support for the [core number functions](https://www.w3.org/TR/xpath/#section-Number-Functions), like the string functions, is affected by HQuery's underlying use of Python numbers (and my disinterest in exploring the work necessary to fully support XPath numerical semantics when the Python ones are perfectly serviceable). One noteworthy result of these semantic differences is that the `round()` function rounds outward from zero, rather than upward towards positive infinity, so `round(-1.5)` evaluates to -2 in HQuery where it would produce -1 in XPath.
+
 # HTML Parsing
 
 `hq` uses [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) version 4, configured with the Python html.parser, to parse its HTML input.
