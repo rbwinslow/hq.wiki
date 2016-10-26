@@ -80,9 +80,27 @@ Here they are, categorized as they are in the standard:
 
 ## Functions on String Values
 
-### _string_ `string-join`(_string_*, _string_?)
+### _string_ `lower-case`(_object_) and _string_ `upper-case`(_object_)
 
-The HQuery `string-join()` function, unlike [the standard one](https://www.w3.org/TR/xpath-functions-30/#func-string-join), accepts a sequence of any types of objects, and it joins the string value (the result of calling the `string()` function) of each item in the sequence.
+Unlike the [standard](https://www.w3.org/TR/xpath-functions-30/#func-lower-case) [functions](https://www.w3.org/TR/xpath-functions-30/#func-upper-case), these functions' arguments are required, not optional, and the functions will automatically convert non-strings to their string values.
+
+### _boolean_ `matches`(_string_, _string_?, _string_?)
+
+The HQuery `matches()` function deviates from [the standard one](https://www.w3.org/TR/xpath-functions-30/#func-matches) in three ways: the regular expression syntax and flags differ as discussed under [Regular Expression Support](https://github.com/rbwinslow/hq/wiki/Language-Reference#regular-expression-support), the input object needn't be a string (the function will use the string value of whatever input it's given), and the function's second argument is optional. When called with only one argument, `matches()` assumes the argument contains the search pattern and it searches the string value of the current context node. This makes for simpler predicates, though it doesn't allow you to pass any flags:
+
+    //a[matches("[Ll]og(in|out)")]
+
+### _string_ `replace`(_object_, _string_, _string_, _string_?)
+
+Like the `matches()` function, the `replace()` function deviates from [the standard](https://www.w3.org/TR/xpath-functions-30/#func-replace) by being based on Python regular expressions and by accepting any object as its input (automatically operating on the string value of that object). Other than the type of the first argument, however, the signature is the same as the one in the standard.
+
+### _string_ `string-join`(_object_*, _string_?)
+
+The HQuery `string-join()` function, unlike [the standard one](https://www.w3.org/TR/xpath-functions-30/#func-string-join), accepts a sequence of any types of objects, and it joins the string value (the result of calling the [`string()` function](https://www.w3.org/TR/xpath/#function-string)) of each item in the sequence.
+
+### _string_* `tokenize`(_object_, _string_, _string_?)
+
+This `tokenize()` function deviates from [its standard counterpart](https://www.w3.org/TR/xpath-functions-30/#func-tokenize) in exactly the same way as the `replace()` function, above, does.
 
 
 # XQuery Features
@@ -226,4 +244,4 @@ The `tru` filter truncates string values at word boundaries when they exceed a g
 
 Where functions and filters in HQuery accept regular expression patterns, these patterns must be based on [Python's regular expression language](https://docs.python.org/2/library/re.html#regular-expression-syntax). There are obvious similarities between this syntax and [the one specified](https://www.w3.org/TR/xpath-functions-30/#regex-syntax) for XPath 3.0, but `hq` isn't designed as an execution target for existing XPath or XQuery code; it borrows only what makes sense from those languages for its Web-scraping-utility use cases. Python regular expressions were the most direct path to powerful regex support.
 
-`hq` _does_ take the trouble to translate the subset of standard regular expression [flags](https://www.w3.org/TR/xpath-functions-30/#flags) that it supports, as this was easy enough to do. Specifically, HQuery supports the "i" (ignore case), "m" (multi-line mode), "s" ("dot-all" mode) and "x" (no whitespace) flags.
+`hq` _does_ take the trouble to translate the subset of standard regular expression [flags](https://www.w3.org/TR/xpath-functions-30/#flags) that it supports, as this was easy enough to do. Specifically, HQuery supports the "i" (ignore case), "m" (multi-line mode), "s" ("dot-all" mode) and "x" (verbose) flags. Not that you're likely to use the verbose flag.
