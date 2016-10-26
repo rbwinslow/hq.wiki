@@ -13,7 +13,7 @@ While HQuery does support the ``comment()`` node test (as well as ``node()`` and
 
 HQuery introduces some deviations from standard XPath behavior in the interest of simplifying the more common use cases in `hq`'s wheelhouse, namely scraping data from HTML and producing programmatic output.
 
-### [string-value](https://www.w3.org/TR/xpath/#dt-string-value)
+### The [string-value](https://www.w3.org/TR/xpath/#dt-string-value) of Nodes
 
 When 'hq' derives a string-value from HTML element or attribute content, it automatically normalizes space in the string (by running the text through the `normalize-space()` function) and it converts non-breaking space characters to regular spaces. This is all done so that you don't have to pack your expressions with wordy `normalize-space()` and `translate()` calls.
 
@@ -65,7 +65,7 @@ Standard XPath supplies only a couple of abbreviated forms for its axes, namely 
 
 HQuery provides a few functions that don't appear in any of the XPath standards.
 
-### __even__() and __odd__()
+###  _boolean_ `even`() and _boolean_ `odd`()
 
 The `even()` and `odd()` functions take no argument, and they both return a boolean value. They each examine the current context position (the value returned by the standard [`position()` function](https://www.w3.org/TR/xpath/#function-position)) and return true if the value is even or odd, respectively.
 
@@ -80,7 +80,7 @@ Here they are, categorized as they are in the standard:
 
 ## Functions on String Values
 
-### _string_ __string-join__(_string_*, _string_?)
+### _string_ `string-join`(_string_*, _string_?)
 
 The HQuery `string-join()` function, unlike [the standard one](https://www.w3.org/TR/xpath-functions-30/#func-string-join), accepts a sequence of any types of objects, and it joins the string value (the result of calling the `string()` function) of each item in the sequence.
 
@@ -213,6 +213,13 @@ The `rr` filter searches for substrings matching a given regular expression patt
 
     ${rr:(\w+)ain:\1ood:i:"The rain in SPAIN..."}  -->  The rood in SPood...
     ${rr: :::"The rain in SPAIN..."}               -->  TheraininSPAIN...
+
+### `tru` for Truncate Filter
+
+The `tru` filter truncates string values at word boundaries when they exceed a given length, and it adds an optional suffix to the end of such truncated strings.
+
+    ${tru:10:...:"The rain in Spain"}  -->  The rain...
+    ${tru:10::"The rain in Spain"}  -->  The rain
 
 
 # Regular Expression Support
