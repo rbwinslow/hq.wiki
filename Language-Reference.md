@@ -1,8 +1,13 @@
+# HTML Parsing
+
+`hq` uses [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) version 4, configured with the Python html.parser, to parse its HTML input.
+
+
 # XPath Compliance
 
-`hq` started out as an implementation of [XPath 1.0](https://www.w3.org/TR/xpath/) for HTML. Unlike XPath, however, HQuery provides no support for namespaces, since they don't exist *as such* in HTML. So element name tests, for example, never have a [prefix](https://www.w3.org/TR/REC-xml-names/#NT-PrefixedName).
+`hq` started out as an implementation of [XPath 1.0](https://www.w3.org/TR/xpath/) for HTML. Unlike XPath, however, HQuery provides no support for namespaces, since they don't exist _as such_ in HTML. So element name tests, for example, never have a [prefix](https://www.w3.org/TR/REC-xml-names/#NT-PrefixedName).
 
-While HQuery does support the ``comment()`` node test (as well as ``node()`` and ``text()``), it doesn't support ``processing-instruction()`` *because HTML*.
+While HQuery does support the ``comment()`` node test (as well as ``node()`` and ``text()``), it doesn't support ``processing-instruction()`` _because HTML_.
 
 ## Deviations
 
@@ -22,9 +27,63 @@ All of the [core Boolean functions](https://www.w3.org/TR/xpath/#section-Boolean
 
 Support for the [core number functions](https://www.w3.org/TR/xpath/#section-Number-Functions), like the string functions, is affected by HQuery's underlying use of Python numbers (and my disinterest in exploring the work necessary to fully support XPath numerical semantics when the Python ones are perfectly serviceable). One noteworthy result of these semantic differences is that the `round()` function rounds outward from zero, rather than upward towards positive infinity, so `round(-1.5)` evaluates to -2 in HQuery where it would produce -1 in XPath.
 
-# HTML Parsing
 
-`hq` uses [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) version 4, configured with the Python html.parser, to parse its HTML input.
+# XPath Enhancements
+
+HQuery adds some XPath-flavored stuff that isn't in any of the XPath standards.
+
+## CSS Class Support
+
+HQuery provides a new axis and a `class()` function to simplify queries based on CSS class names.
+
+### The `class::` Axis
+
+HQuery adds a new axis, `class`, to the [set of axes](https://www.w3.org/TR/xpath/#axes) supported in standard XPath. Only a name test (i.e., a name) is legal as the node test following this axis, and the axis acts like the `child` axis with a name test, except only children that have the given name in their `class` attribute will be selected. Here's the equivalence to standard XPath, using the regular expression `matches()` function from the [XPath 3 function library](https://www.w3.org/TR/xpath-functions-30/#func-matches) standard:
+
+    class::foo  -->  child::*[ matches(@class, "(^| )foo($| )") ]
+
+### The `class()` Function
+
+_boolean_ __class__(_string_, _node-set_?)
+
+The `class()` function accepts the name of a CSS class and an optional node set. If no second parameter is passed, then the function tests the current context node to see whether its `class` attribute contains the given CSS class name. If the second argument _is_ passed, the first (and only the first) node in the node set is tested instead of the context node. In either case, the function returns `true` if the tested node's `class` attribute contains the given class name, and false otherwise.
+
+## Abbreviated Axes
+
+Standard XPath supplies only a couple of abbreviated forms for its axes, namely "@" for `attribute::`, ".." for `parent::*` and "." for `self::*`. Some of those other axes are pretty wordy, so HQuery provides abbreviations for all of the other axes you're likely to use. To keep parsing simple, all of these novel abbreviations still require the trailing double-colon to be recognized as axes (unlike "@" for `attribute::`):
+
+    ^::   -->  ancestor::
+    ^^::  -->  ancestor-or-self::
+    .::   -->  class::
+    ~::   -->  descendant::
+    >>::  -->  following::
+    >::   -->  following-sibling::
+    <<::  -->  preceding
+    <::   -->  preceding-sibling::
+
+## New Functions
+
+HQuery provides a few functions that don't appear in any of the XPath standards.
+
+### __even__() and __odd__()
+
+The `even()` and `odd()` functions take no argument, and they both return a boolean value. They each examine the current context position (the value returned by the standard [`position()` function](https://www.w3.org/TR/xpath/#function-position)) and return true if the value is even or odd, respectively.
+
+    let $odd-rows := //table[1]//tr[ odd() ]
+
+
+# XPath 3 Functions
+
+There are numerous useful functions in the [XPath and XQuery Functions and Operators 3.0](https://www.w3.org/TR/xpath-functions-30/) spec, and HQuery cherry-picks a number of them. Since there are no namespaces in HQuery, the namespace part of these functions' names from the standard are, naturally, removed.
+
+Here they are, categorized as they are in the standard:
+
+## Functions on String Values
+
+### _string_ __string-join__(_string_*, _string_?)
+
+The HQuery `string-join()` function, unlike [the standard one](https://www.w3.org/TR/xpath-functions-30/#func-string-join), accepts a sequence of any types of objects, and it joins the string value (the result of calling the `string()` function) of each item in the sequence.
+
 
 # XQuery Features
 
@@ -73,6 +132,7 @@ You can use the `to` keyword to produce a range of numbers, and the comma (",") 
     two
     3.3
     true
+
 
 # Interpolated Strings
 
@@ -154,8 +214,9 @@ The `rr` filter searches for substrings matching a given regular expression patt
     ${rr:(\w+)ain:\1ood:i:"The rain in SPAIN..."}  -->  The rood in SPood...
     ${rr: :::"The rain in SPAIN..."}               -->  TheraininSPAIN...
 
+
 # Regular Expression Support
 
 Where functions and filters in HQuery accept regular expression patterns, these patterns must be based on [Python's regular expression language](https://docs.python.org/2/library/re.html#regular-expression-syntax). There are obvious similarities between this syntax and [the one specified](https://www.w3.org/TR/xpath-functions-30/#regex-syntax) for XPath 3.0, but `hq` isn't designed as an execution target for existing XPath or XQuery code; it borrows only what makes sense from those languages for its Web-scraping-utility use cases. Python regular expressions were the most direct path to powerful regex support.
 
-`hq` *does* take the trouble to translate the subset of standard regular expression [flags](https://www.w3.org/TR/xpath-functions-30/#flags) that it supports, as this was easy enough to do. Specifically, HQuery supports the "i" (ignore case), "m" (multi-line mode), "s" ("dot-all" mode) and "x" (no whitespace) flags.
+`hq` _does_ take the trouble to translate the subset of standard regular expression [flags](https://www.w3.org/TR/xpath-functions-30/#flags) that it supports, as this was easy enough to do. Specifically, HQuery supports the "i" (ignore case), "m" (multi-line mode), "s" ("dot-all" mode) and "x" (no whitespace) flags.
