@@ -225,7 +225,7 @@ To solve this problem in ``hq``, we need only add one more clause to the hash th
 
 .. code-block:: bash
 
-    curl_cmd | jq 'array {//.::wikiepisodetable//tr[even()] -> hash {
+    curl_cmd | hq 'array {//.::wikiepisodetable//tr[even()] -> hash {
         number: $_/td[1], title: $_/td[2]/a, director: $_/td[3],
         author: $_/td[4], aired: $_/td[5]/text(), plot: $_/>::tr[1]/td}}'
 
