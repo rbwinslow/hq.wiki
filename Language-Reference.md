@@ -174,7 +174,7 @@ Complex embedded expressions in HQuery interpolated strings (the ones with curly
 
 This first example illustrates the "join" filter, which concatenates the string values of all of the items in a sequence with an optional delimiter in between items. The "join" filter's abbreviation is `j`, and it accepts the delimiter as its single, optional argument:
 
-    `${j:, : //ul[@id="edit-menu"]/li }`
+    `${j:, : //ul[@id="widget-menu"]/li }`
        -----
          |
       Here's the filter part, in case you missed it.
