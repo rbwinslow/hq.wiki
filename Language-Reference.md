@@ -193,18 +193,18 @@ Given the following HTML:
 
 The HQuery expression would produce:
 
-    Adda a widget, Search for a widget, Delete some widgets
+    Add a widget, Search for a widget, Delete some widgets
 
 If we decide not to provide any delimiter value, we still have to put the same number of colons ("optional" just means that you can leave the space between the colons empty):
 
     ~$ cat document.html | hq '`${j:: //ul[@id="widget-menu"]/li }`'
-    Adda a widgetSearch for a widgetDelete some widgets
+    Add a widgetSearch for a widgetDelete some widgets
 
 The spaces around the embedded expression, by the way, are just there to improve clarity, not because the parser needs them.
 
 The `tru` for "truncate" filter slices strings that are longer than a given maximum length at a graceful word boundary and appends an optional suffix:
 
-    ~$ cat document.html | hq '`${tru:10:...://li[2]}`'
+    ~$ cat document.html | hq '`${tru:10:...://ul[@id="widget-menu"]/li[2]}`'
     Search for...
 
 Filters can be chained left-to-right, so the result of the first transform becomes the input for the next transform. Here's an example using the `tru` and `j` filters:
