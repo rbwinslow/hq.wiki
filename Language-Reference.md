@@ -251,10 +251,8 @@ Let's say we're querying the `<ul><li>one</li><li>two</li></ul>`:
 
     element h1 { "Overview" }      --> <h1>Overview</h1>
     element h1 { //li[1]/text() }  --> <h1>one</h1>
-    //li -> element img {          --> <img href="one.jpg"/>
-       attribute href {                <img href="two.jpg"/>
-          `${$_/text()}.jpg`
-       }
+    //li/text() -> element img {   --> <img href="one.jpg"/>
+       attribute href {`$_.jpg`}       <img href="two.jpg"/>
     }
     element tr {                   --> <tr>
        //li -> element td {              <td>one</td>
