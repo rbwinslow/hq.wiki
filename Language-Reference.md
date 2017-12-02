@@ -239,6 +239,36 @@ The `tru` filter truncates string values at word boundaries when they exceed a g
     ${tru:10:...:"The rain in Spain"}  -->  The rain...
     ${tru:10::"The rain in Spain"}     -->  The rain
 
+# Union Decomposition
+
+I considered the XQuery [typeswitch](https://en.wikibooks.org/wiki/XQuery/Typeswitch_Transformations#Example_Transformation_With_Typeswitch) construct as a means of dispatching transforms based on the "type" (element name) of elements in a node set, but typeswitch is *awfully wordy,* even when one boils the XML-Schema-based type arbitration down to just element names, and it seemed to me there were use cases where dispatching based on just element names wouldn't suffice. Unions, I felt, provided a convenient, terse and flexible means of grouping items in a node set for this purpose, so I created an iteration-like (FLWOR-like) construct with a union on the left-hand side and a thing that **looks like** a union on the right hand side. Consider this simple input document:
+
+    <html><body>
+        <h1>Overview</h1>
+        <p>HQuery has some novel features:</p>
+        <ul>
+            <li>String interpolation with filters</li>
+            <li>Union decomposition</li>
+        </ul>
+    </body></html>
+
+What if we wanted to turn this HTML into [Markdown](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet)? Here's how we'd use union decomposition:
+
+    /html/body -> ($_/h1 | $_/p | $_/ul/li) => `# $_` | `$_` | `* $_`
+
+We start off with an abbreviated FLWOR so that we don't have to repeat the `/html/body/` in front of all of the clauses in the union that follows (we just use `$_`). The union assembles all of the elements we're interested in into a node set, retaining their original document order. (This is all just unions so far; we haven't gotten to the decomposition part yet.) We need the parentheses around the union, by the way, because the union operator has relatively low operator precedence, so the whole expression would be misinterpreted otherwise.
+
+The `=>` operator and the union-like thing that follows it are where the magic happens. Notice that it has exactly the same number of clauses as the union to the left of the operator. Notice, also, that it makes use of the implicitly-defined `$_` variable. Here's what the query produces:
+
+    # Overview
+    HQuery has some novel features:
+    * String interpolation with filters
+    * Union decomposition
+
+Here's what happened: Each of the elements in the node set produced by the union "remembered" which clause produced it. On the right-hand side of the union decomposition operator, the element "selected" the clause in the corresponding position and evaluated that expression, assigning itself to the `$_` variable. So the elements are iterated over in document order, and a different transformation is applied to each one based on which of the clauses in the original union first produced it.
+
+When an element is produced by more than one clause in the union, it "remembers" that it came from the first one (in left-to-right order).
+
 # Computed Constructors
 
 HQuery supports a stripped down version of XQuery's [computed constructors](https://www.w3.org/TR/xquery-31/#doc-xquery31-ComputedConstructor), in this case for HTML (really, XHTML) instead of XML. It also provides a similar facility for constructing JSON. In both cases, you could accomplish the same outcomes using concatenated or interpolated strings, but computed constructors provide a more elegant syntax for distinguishing structure from content, and they guarantee grammatical correctness.
