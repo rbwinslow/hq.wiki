@@ -237,7 +237,7 @@ The `rr` filter searches for substrings matching a given regular expression patt
 The `tru` filter truncates string values at word boundaries when they exceed a given length, and it adds an optional suffix to the end of such truncated strings.
 
     ${tru:10:...:"The rain in Spain"}  -->  The rain...
-    ${tru:10::"The rain in Spain"}  -->  The rain
+    ${tru:10::"The rain in Spain"}     -->  The rain
 
 # Computed Constructors
 
@@ -245,7 +245,24 @@ HQuery supports a stripped down version of XQuery's [computed constructors](http
 
 ## HTML Computed Constructors
 
-    element h1 { "Overview" }
+The syntax is `element <name> { <expression> }`, where `<name>` is the tag name and `<expression>` is any HQuery expression. If the expression produces an element node, then that node will be adopted as a child of the element being constructed. If it produces a simple value like a string or a number, then its string value will become the constructed element's text content.
+
+Let's say we're querying the `<ul><li>one</li><li>two</li></ul>`:
+
+    element h1 { "Overview" }      --> <h1>
+                                        Overview
+                                       </h1>
+    element h1 { //li[1]/text() }  --> <h1>
+                                        one
+                                       </h1>
+    element tr {                   --> <tr>
+       //li -> element td {             <td>
+          $_/text()                      one
+       }                                </td>
+    }                                   <td>
+                                         two
+                                        </td>
+                                       </tr>
 
 # Regular Expression Support
 
