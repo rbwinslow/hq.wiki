@@ -270,7 +270,7 @@ You can also use the `hash` and `array` computed constructors to build JSON outp
            text: $/div[1]/text() }
     array { /div/text() }           --> ["laurel", "hardy"]
 
-If you don't specify attribute names in a hash, HQuery will use element names and text contents as hash attribute names and values. If there are multiple elements with the same tag name, then HQuery assembles their "values" into a list. So if we're querying `<body><h1>Title</h1><p>introduction</p><p>explanation</p>`:
+If you don't specify attribute names in a hash, HQuery will use element names and text contents as hash attribute names and values. If there are multiple elements with the same tag name, then HQuery assembles their "values" into a list. So if we're querying `<body><h1>Title</h1><p>introduction</p><p>explanation</p></body>`:
 
     hash { /body/* }  --> {"h1":"Title", "p":["introduction", "explanation"]}
 
