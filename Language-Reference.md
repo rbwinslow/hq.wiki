@@ -249,20 +249,13 @@ The syntax is `element <name> { <expression> }`, where `<name>` is the tag name 
 
 Let's say we're querying the `<ul><li>one</li><li>two</li></ul>`:
 
-    element h1 { "Overview" }      --> <h1>
-                                        Overview
-                                       </h1>
-    element h1 { //li[1]/text() }  --> <h1>
-                                        one
-                                       </h1>
+    element h1 { "Overview" }      --> <h1>Overview</h1>
+    element h1 { //li[1]/text() }  --> <h1>one</h1>
     element tr {                   --> <tr>
-       //li -> element td {             <td>
-          $_/text()                      one
-       }                                </td>
-    }                                   <td>
-                                         two
-                                        </td>
-                                       </tr>
+       //li -> element td {              <td>one</td>
+          $_/text()                      <td>two</td>
+       }                               </tr>
+    }
 
 # Regular Expression Support
 
