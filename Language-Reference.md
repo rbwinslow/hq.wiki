@@ -251,14 +251,28 @@ Let's say we're querying the `<ul><li>one</li><li>two</li></ul>`:
 
     element h1 { "Overview" }      --> <h1>Overview</h1>
     element h1 { //li[1]/text() }  --> <h1>one</h1>
+
     //li/text() -> element img {   --> <img href="one.jpg"/>
        attribute href {`$_.jpg`}       <img href="two.jpg"/>
     }
+
     element tr {                   --> <tr>
        //li -> element td {              <td>one</td>
           $_/text()                      <td>two</td>
        }                               </tr>
     }
+
+## JSON Computed Constructors
+
+You can also use the `hash` and `array` computed constructors to build JSON output. Given the input document `<div id="abc">laurel</div><div id="def">hardy</div>`:
+
+    hash { id: /div[1]/@id,         --> {"id":"abc", "text":"laurel"}
+           text: $/div[1]/text() }
+    array { /div/text() }           --> ["laurel", "hardy"]
+
+If you don't specify attribute names in a hash, HQuery will use element names and text contents as hash attribute names and values. If there are multiple elements with the same tag name, then HQuery assembles their "values" into a list. So if we're querying `<body><h1>Title</h1><p>introduction</p><p>explanation</p>`:
+
+    hash { /body/* }  --> {"h1":"Title", "p":["introduction", "explanation"]}
 
 # Regular Expression Support
 
