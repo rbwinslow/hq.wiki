@@ -239,6 +239,13 @@ The `tru` filter truncates string values at word boundaries when they exceed a g
     ${tru:10:...:"The rain in Spain"}  -->  The rain...
     ${tru:10::"The rain in Spain"}  -->  The rain
 
+# Computed Constructors
+
+HQuery supports a stripped down version of XQuery's [computed constructors](https://www.w3.org/TR/xquery-31/#doc-xquery31-ComputedConstructor), in this case for HTML (really, XHTML) instead of XML. It also provides a similar facility for constructing JSON. In both cases, you could accomplish the same outcomes using concatenated or interpolated strings, but computed constructors provide a more elegant syntax for distinguishing structure from content, and they guarantee grammatical correctness.
+
+## HTML Computed Constructors
+
+    element h1 { "Overview" }
 
 # Regular Expression Support
 
