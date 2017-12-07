@@ -256,7 +256,7 @@ What if we wanted to turn this HTML into [Markdown](https://github.com/adam-p/ma
 
     /html/body -> ($_/h1 | $_/p | $_/ul/li) => `# $_` | `$_` | `* $_`
 
-We start off with an abbreviated FLWOR so that we don't have to repeat the `/html/body/` in front of all of the clauses in the union that follows (we just use `$_`). The union assembles all of the elements we're interested in into a node set, retaining their original document order. (Everything so far is just how unions work; we haven't gotten to the decomposition part yet.) We need the parentheses around the union, by the way, because the union operator has relatively low operator precedence, so the whole expression would be misinterpreted otherwise.
+We start off with an abbreviated FLWOR so that we don't have to repeat the `/html/body` in front of all of the clauses in the union that follows (we just use `$_`). The union assembles all of the elements we're interested in into a node set, retaining their original document order. (Everything so far is just how unions work; we haven't gotten to the decomposition part yet.) We need the parentheses around the union, by the way, because the union operator has relatively low operator precedence, so the whole expression would be misinterpreted otherwise.
 
 The `=>` operator and the union-like thing that follows it are where the magic happens. Notice that it has exactly the same number of clauses as the union to the left of the operator. Notice, also, that it makes use of the implicitly-defined `$_` variable. Here's what the query produces:
 
